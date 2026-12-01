@@ -140,7 +140,7 @@ LOGOUT_REDIRECT_URL = 'learning_logs:index'
 LOGIN_URL = 'accounts:login'
 
 # Platform.sh settings.
-from platformsconfig import Config
+from platformshconfig import Config
 
 config = Config()
 if config.is_valid_platform():
