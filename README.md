@@ -8,7 +8,8 @@ by Eric Matthes (Chapter 18–20 project).
 
 This is a Django project that allows users to create topics and write short 
 entries about what they are learning. It includes user authentication, 
-Bootstrap styling, custom 404/500 error pages, and is deployed on PythonAnywhere.
+Bootstrap styling, custom 404/500 error pages, and is deployed on PythonAnywhere
+(https://coding4fun.pythonanywhere.com/)
 
 ## Changes from the original book project
 
