@@ -1,43 +1,57 @@
 {% extends 'learning_logs/base.html' %}
 
 {% block page_header %}
-    <h1>{{ topic.text }}</h1>
+  <h1>{{ topic.text }}
+    {% if topic.is_public %}<span class="badge bg-warning text-dark">Public</span>{% endif %}
+  </h1>
 {% endblock page_header %}
 
 {% block content %}
-
-<p>Topic: {{ topic.text }}
-    <a href="{% url 'learning_logs:rename_topic' topic.id %}">Rename topic</a>
-    <form action="{% url 'learning_logs:delete_topic_entry' topic.id %}" method="post" style="display:inline;">
+  <p>Topic: {{ topic.text }}
+    {% if topic.owner == user %}
+      <a href="{% url 'learning_logs:rename_topic' topic.id %}"
+        class="btn btn-outline-secondary btn-sm">Rename topic</a>
+      <form action="{% url 'learning_logs:delete_topic_entry' topic.id %}"
+        method="post" class="d-inline">
         {% csrf_token %}
-        <button type="submit" name="delete_topic" onclick="return confirm('Delete this topic?')">Delete topic</button>
-    </form>
-</p>
+        <button type="submit" name="delete_topic"
+          class="btn btn-outline-danger btn-sm"
+          onclick="return confirm('Delete this topic?')">Delete topic</button>
+      </form>
+    {% endif %}
+  </p>
 
-<p>Entries:</p>
-<p>
-    <a href="{% url 'learning_logs:new_entry' topic.id %}">Add new entry</a>
-</p>
+  <p>Entries:</p>
+  <p>
+    {% if topic.owner == user %}
+      <a href="{% url 'learning_logs:new_entry' topic.id %}"
+        class="btn btn-primary btn-sm">Add new entry</a>
+    {% endif %}
+  </p>
 
-{% for entry in entries %}
+  {% for entry in entries %}
     <div class="card mb-3">
-        <!-- Card header with timestamp and edit link -->
-        <h4 class="card-header">
-            {{ entry.date_added|date:'M d, Y H:i' }}
-            <small>
-                <a href="{% url 'learning_logs:edit_entry' entry.id %}">edit entry</a>
-                <a href="{% url 'learning_logs:rename_entry' topic.id entry.id %}">rename</a>
-                <form action="{% url 'learning_logs:delete_topic_entry' topic.id entry.id %}" method="post" style="display:inline;">
-                    {% csrf_token %}
-                    <button type="submit" name="delete_entry" onclick="return confirm('Delete this entry?')">delete</button>
-                </form>
-            </small>
-        </h4>
-        <!-- Card body with entry text -->
-        <div class="card-body">{{ entry.text|linebreaks }}</div>
+      <!-- Card header with timestamp and action buttons -->
+      <h4 class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        {{ entry.date_added|date:'M d, Y H:i' }}
+        <small class="d-flex gap-2">
+          {% if topic.owner == user %}
+            <a href="{% url 'learning_logs:edit_entry' entry.id %}"
+              class="btn btn-outline-primary btn-sm">edit entry</a>
+            <form action="{% url 'learning_logs:delete_topic_entry' topic.id entry.id %}"
+              method="post" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" name="delete_entry"
+                class="btn btn-outline-danger btn-sm"
+                onclick="return confirm('Delete this entry?')">delete</button>
+            </form>
+          {% endif %}
+        </small>
+      </h4>
+      <!-- Card body with entry text -->
+      <div class="card-body">{{ entry.text|linebreaks }}</div>
     </div>
-{% empty %}
+  {% empty %}
     <p>There are no entries for this topic yet.</p>
-{% endfor %}
-
+  {% endfor %}
 {% endblock content %}

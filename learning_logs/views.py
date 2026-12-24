@@ -73,8 +73,9 @@ def new_entry(request, topic_id):
     # Display a blank or invalid form.
     context = {'topic': topic, 'form': form}
     return render(request, 'learning_logs/new_entry.html', context)
+
 @login_required
-def delete_topic_entry(request, topic_id, entry_id):
+def delete_topic_entry(request, topic_id, entry_id=None):
     """Delete an existing topic or entry."""
     topic = Topic.objects.get(id=topic_id)
 
@@ -88,34 +89,22 @@ def delete_topic_entry(request, topic_id, entry_id):
             entry = Entry.objects.get(id=entry_id)
             if entry.topic == topic:
                 entry.delete()
-            return redirect('learning_logs:topics', topic_id=topic.id)
+            return redirect('learning_logs:topic', topic_id=topic.id)
 
 @login_required
-def rename_topic_entry(request, topic_id, entry_id):
-    """Rename an existing topic or entry."""
+def rename_topic(request, topic_id):
+    """Rename an existing topic."""
     topic = Topic.objects.get(id=topic_id)
-
     check_topic_owner(topic, request)
 
     if request.method == 'POST':
-        if 'rename_topic' in request.POST:
-            topic.name = request.POST['topic_name']
+        new_name = request.POST.get('topic_name', '').strip()
+        if new_name:
+            topic.text = new_name
             topic.save()
-            return redirect('learning_logs:topic', topic_id=topic.id)
-        elif 'rename_entry' in request.POST:
-            entry = Entry.objects.get(id=entry_id)
-            if entry.topic == topic:
-                entry.text = request.POST['entry_name']
-                entry.save()
-            return redirect('learning_logs:topic', entry_id=entry.id)
+        return redirect('learning_logs:topic', topic_id=topic.id)
 
-    if entry_id:
-        entry = Entry.objects.get(id=entry_id)
-        context = {'topic': topic, 'entry': entry}
-        return render(request, 'learning_logs/rename_entry.html', context)
-    else:
-        context = {'topic': topic}
-        return render(request, 'learning_logs/rename_topic.html', context)
+    return render(request, 'learning_logs/rename_topic.html', {'topic': topic})
 
 @login_required
 def edit_entry(request, entry_id):
