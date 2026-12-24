@@ -1,31 +1,43 @@
 {% extends 'learning_logs/base.html' %}
 
 {% block page_header %}
-  <h1>{{ topic.text }}</h1>
+    <h1>{{ topic.text }}</h1>
 {% endblock page_header %}
 
 {% block content %}
 
-  <p>Topic: {{ topic.text }}</p>
+<p>Topic: {{ topic.text }}
+    <a href="{% url 'learning_logs:rename_topic' topic.id %}">Rename topic</a>
+    <form action="{% url 'learning_logs:delete_topic_entry' topic.id %}" method="post" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" name="delete_topic" onclick="return confirm('Delete this topic?')">Delete topic</button>
+    </form>
+</p>
 
-  <p>Entries:</p>
-  <p>
+<p>Entries:</p>
+<p>
     <a href="{% url 'learning_logs:new_entry' topic.id %}">Add new entry</a>
-  </p>
+</p>
 
-    {% for entry in entries %}
-      <div class="card mb-3">
+{% for entry in entries %}
+    <div class="card mb-3">
         <!-- Card header with timestamp and edit link -->
         <h4 class="card-header">
-          {{ entry.date_added|date:'M d, Y H:i' }}
-          <small><a href="{% url 'learning_logs:edit_entry' entry.id %}">
-            edit entry</a></small>
+            {{ entry.date_added|date:'M d, Y H:i' }}
+            <small>
+                <a href="{% url 'learning_logs:edit_entry' entry.id %}">edit entry</a>
+                <a href="{% url 'learning_logs:rename_entry' topic.id entry.id %}">rename</a>
+                <form action="{% url 'learning_logs:delete_topic_entry' topic.id entry.id %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" name="delete_entry" onclick="return confirm('Delete this entry?')">delete</button>
+                </form>
+            </small>
         </h4>
         <!-- Card body with entry text -->
-        <div class ="card-body">{{ entry.text|linebreaks }}</div>
-      </div>
-    {% empty %}
-      <p>There are no entries for this topic yet.</p>
-    {% endfor %}
-  
+        <div class="card-body">{{ entry.text|linebreaks }}</div>
+    </div>
+{% empty %}
+    <p>There are no entries for this topic yet.</p>
+{% endfor %}
+
 {% endblock content %}

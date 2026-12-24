@@ -1,0 +1,10 @@
+{% extends "learning_logs/base.html" %}
+
+{% block content %}
+<h3>Rename topic: {{ topic.text }}</h3>
+<form action="{% url 'learning_logs:rename_topic' topic.id %}" method="post">
+  {% csrf_token %}
+  <input type="text" name="topic_name" value="{{ topic.text }}" required>
+  <button type="submit" name="rename_topic">Save</button>
+</form>
+{% endblock %}

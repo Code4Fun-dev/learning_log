@@ -1,0 +1,11 @@
+{% extends "learning_logs/base.html" %}
+
+{% block content %}
+<h3>Rename entry</h3>
+<form action="{% url 'learning_logs:rename_entry' topic.id entry.id}" method="post">
+  {% csrf_token %}
+  <textarea name="entry_name" rows="5" cols="60" required>{{ entry.text }}</textarea>
+  <br>
+  <button type="submit" name="rename_entry">Save</button>
+</form>
+{% endblock %}
